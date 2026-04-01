@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全联络中心 | 防失联</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0f0f1a;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(26, 26, 46, 0.5) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(26, 26, 46, 0.5) 0%, transparent 20%);
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                transparent 0px,
+                rgba(0, 150, 255, 0.03) 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100px; }
+        }
+
+        .container {
+            background: #141425;
+            width: 100%;
+            max-width: 450px;
+            padding: 35px 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(80, 80, 120, 0.3);
+            box-shadow: 0 0 30px rgba(0, 150, 255, 0.15), 0 0 60px rgba(120, 0, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease;
+            z-index: 2;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #0096ff, #7800ff, #0096ff);
+            animation: slide 3s linear infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slide {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            border: 2px solid #0096ff;
+            box-shadow: 0 0 15px rgba(0, 150, 255, 0.4), 0 0 30px rgba(0, 150, 255, 0.2);
+            overflow: hidden;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: avatarGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(0, 150, 255, 0.4), 0 0 30px rgba(0, 150, 255, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(0, 150, 255, 0.6), 0 0 40px rgba(0, 150, 255, 0.3); }
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .username {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #ffffff;
+            letter-spacing: 2px;
+            font-family: 'Arial Black', Impact, sans-serif;
+            text-shadow: 0 0 8px #0096ff, 0 0 16px #7800ff, 0 0 24px #0096ff;
+            animation: textPulse 3s infinite alternate;
+        }
+
+        @keyframes textPulse {
+            from { opacity: 0.9; }
+            to { opacity: 1; }
+        }
+
+        .contact-item {
+            background: #1a1a2e;
+            margin: 12px 0;
+            padding: 16px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(80, 80, 120, 0.2);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 150, 255, 0.08), transparent);
+            transition: 0.4s;
+        }
+
+        .contact-item:hover::after {
+            left: 100%;
+        }
+
+        .contact-item:hover {
+            border-color: #0096ff;
+            box-shadow: 0 0 10px rgba(0, 150, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .contact-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .contact-left i {
+            font-size: 18px;
+            color: #0096ff;
+            width: 20px;
+            text-align: center;
+            text-shadow: 0 0 5px #0096ff;
+        }
+
+        .contact-text {
+            font-size: 15px;
+            color: #c0c0d0;
+            word-break: break-all;
+            font-family: 'Consolas', 'Courier New', monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #0096ff;
+            color: #0096ff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            font-family: 'Segoe UI', sans-serif;
+            box-shadow: 0 0 5px rgba(0, 150, 255, 0.3);
+            animation: btnPulse 2s infinite;
+        }
+
+        @keyframes btnPulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(0, 150, 255, 0.3); }
+            50% { box-shadow: 0 0 8px rgba(0, 150, 255, 0.6); }
+        }
+
+        .copy-btn:hover {
+            background: #0096ff;
+            color: #fff;
+            box-shadow: 0 0 12px rgba(0, 150, 255, 0.7);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0096ff;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #707090;
+            line-height: 1.5;
+            font-family: Consolas, monospace;
+            text-shadow: 0 0 3px #0096ff;
+        }
+
+        /* ===== 下载列表样式（科技风）===== */
+        .download-title {
+            margin: 25px 0 12px;
+            font-size: 16px;
+            color: #fff;
+            text-align: center;
+            text-shadow: 0 0 5px #0096ff;
+        }
+
+        .download-item {
+            background: #1a1a2e;
+            margin: 8px 0;
+            padding: 14px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(80, 80, 120, 0.2);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 150, 255, 0.08), transparent);
+            transition: 0.4s;
+        }
+
+        .download-item:hover::after {
+            left: 100%;
+        }
+
+        .download-item:hover {
+            border-color: #0096ff;
+            box-shadow: 0 0 10px rgba(0, 150, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .download-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .download-left i {
+            font-size: 18px;
+            color: #0096ff;
+            text-shadow: 0 0 5px #0096ff;
+        }
+
+        .download-info {
+            line-height: 1.3;
+        }
+
+        .download-name {
+            font-size: 15px;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        .download-desc {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .download-btn {
+            background: transparent;
+            border: 1px solid #0096ff;
+            color: #0096ff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            box-shadow: 0 0 5px rgba(0, 150, 255, 0.3);
+        
+
+        .download-btn:hover {
+            background: #0096ff;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(0, 150, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="avatar">
+            <img src="http://9420.me/tx.jpg" alt="头像">
+        </div>
+        
+        <div class="username">🍡 糯 糯 ᐝ</div>
+
+        <!-- 邮箱 -->
+        <div class="contact-item">
+            <div class="contact-left">
+                <i class="fas fa-envelope"></i>
+                <div class="contact-text">31272@163.com</div>
+            </div>
+            <button class="copy-btn" data-text="31272@163.com">复制</button>
+        </div>
+
+        <!-- 下载列表 -->
+        <div class="download-title">📁 资料下载区</div>
+        
+        <div class="download-item">
+            <div class="download-left">
+                <i class="fas fa-file-alt"></i>
+                <div class="download-info">
+                    <div class="download-name">Android</div>
+                    <div class="download-desc">必装软件及常用应用</div>
+                </div>
+            </div>
+            <a class="download-btn" href="https://pan.baidu.com/s/1edA_CAbFLUJfLgOWDjEkag?pwd=3sm2" download>下载</a>
+        </div>
+
+        <div class="download-item">
+            <div class="download-left">
+                <i class="fas fa-image"></i>
+                <div class="download-info">
+                    <div class="download-name">Mac</div>
+                    <div class="download-desc">必装软件</div>
+                </div>
+            </div>
+            <a class="download-btn" href="https://pan.baidu.com/s/1GthB1bNPOeIyn-QWilS1aw?pwd=ni82" download>下载</a>
+        </div>
+
+        <div class="download-item">
+            <div class="download-left">
+                <i class="fas fa-image"></i>
+                <div class="download-info">
+                    <div class="download-name">Windows</div>
+                    <div class="download-desc">必装软件</div>
+                </div>
+            </div>
+            <a class="download-btn" href="https://pan.baidu.com/s/1CRg8HC6zIAFa-kbo-ewTKQ?pwd=8he2" download>下载</a>
+        </div>
+
+
+
+        <div class="footer">
+           实时更新 · 永久防失联  <br>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">复制成功 ✅</div>
+
+    <script>
+        const copyBtns = document.querySelectorAll('.copy-btn');
+        const toast = document.getElementById('toast');
+
+        copyBtns.forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const text = btn.getAttribute('data-text');
+                try {
+                    await navigator.clipboard.writeText(text);
+                    toast.classList.add('show');
+                    setTimeout(() => toast.classList.remove('show'), 1500);
+                } catch (err) {
+                    alert('复制失败，请手动复制');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
